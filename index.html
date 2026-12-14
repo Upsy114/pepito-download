@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pepito – Télécharger</title>
+<style>
+:root{--bg:#eef2f7;--ink:#14213d;--muted:#5b6784;--card:#fff;--line:#d9e0ec;--net:#1d6fe8;--ai:#7a3cf0;--ok:#127a4b;--no:#b3342f}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1324;--ink:#eef2fb;--muted:#9aa6c4;--card:#161e36;--line:#27314f;--net:#5b9bff;--ai:#a98bff;--ok:#4cd39a;--no:#ff8a84}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,sans-serif;line-height:1.55}
+header{max-width:900px;margin:0 auto;padding:72px 24px 40px;text-align:center}
+h1{font-size:clamp(2.4rem,6vw,4rem);margin:0 0 12px;letter-spacing:-.03em}
+header p{color:var(--muted);font-size:1.1rem;margin:0 auto;max-width:48ch}
+main{max-width:900px;margin:0 auto;padding:0 24px 80px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:36px 28px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.logo{height:110px;width:auto;margin-bottom:20px}
+h2{margin:0 0 6px;font-size:1.5rem}
+.card>p{margin:0 0 24px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 28px;border-radius:999px;color:#fff;font-weight:600;font-size:1.05rem;text-decoration:none;transition:transform .15s}
+.net .btn{background:var(--net)}.ai .btn{background:var(--ai)}
+.btn:hover{transform:translateY(-2px)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.btn svg{width:20px;height:20px}
+.size{font-size:.85rem;color:var(--muted);margin-top:10px}
+ul{list-style:none;padding:0;margin:26px 0 0;width:100%;text-align:left;border-top:1px solid var(--line);padding-top:18px}
+li{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
+li svg{flex:none;width:20px;height:20px;margin-top:2px}
+.y svg{color:var(--ok)}.n svg{color:var(--no)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 24px 40px}
+</style>
+</head>
+<body>
+<header>
+<h1>Pepito</h1>
+<p>Deux versions, un seul choix à faire : avec Internet ou 100 % en local.</p>
+</header>
+<main>
+<section class="card net">
+<img class="logo" src="logo-internet.png" alt="Logo Pepito Internet">
+<h2>Pepito Internet</h2>
+<p>La version connectée au web.</p>
+<a class="btn" href="pepito-internet.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Télécharger</a>
+<div class="size">pepito-internet.exe · Windows</div>
+<ul>
+<li class="y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Fonctionne uniquement avec une connexion Internet</li>
+<li class="y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Fonctionne aussi en local</li>
+</ul>
+</section>
+<section class="card ai">
+<img class="logo" src="logo-ai.png" alt="Logo Pepito AI">
+<h2>Pepito AI</h2>
+<p>La version privée, sur votre ordinateur.</p>
+<a class="btn" href="Pepito_AI.exe" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Télécharger</a>
+<div class="size">Pepito_AI.exe · Windows</div>
+<ul>
+<li class="y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Fonctionne en local</li>
+<li class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Aucun accès à Internet</li>
+<li class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Pas de réponses récentes</li>
+</ul>
+</section>
+</main>
+<footer>Placez ce fichier index.html et les deux logos dans le même dossier que les deux fichiers .exe.</footer>
+</body>
+</html>
