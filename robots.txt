@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://upsy114.github.io/pepito-download/sitemap.xml
