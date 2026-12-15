@@ -1,0 +1,29 @@
+name: Fabriquer le pack Pepito AI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Télécharger Pepito AI et le modèle
+        run: |
+          mkdir -p pack/modele_pepito
+          curl -L --fail -o pack/Pepito_AI.exe "https://github.com/Upsy114/pepito-download/releases/download/V1.0.0/Pepito_AI.exe"
+          for f in config.json generation_config.json merges.txt model.safetensors tokenizer.json tokenizer_config.json vocab.json LICENSE; do
+            curl -L --fail -o "pack/modele_pepito/$f" "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/resolve/main/$f"
+          done
+          printf 'Pepito AI\n\n1. Décompresse tout le contenu de ce fichier .zip dans un même dossier.\n2. Lance Pepito_AI.exe depuis ce dossier.\n3. Garde le dossier modele_pepito à côté de Pepito_AI.exe, Pepito en a besoin pour fonctionner.\n' > pack/LISEZ-MOI.txt
+      - name: Créer le zip
+        run: |
+          cd pack
+          zip -0 -r ../pepito-ai.zip Pepito_AI.exe modele_pepito LISEZ-MOI.txt
+          ls -lh ../pepito-ai.zip
+      - name: Ajouter le pack à la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload V1.0.0 pepito-ai.zip --clobber --repo Upsy114/pepito-download
