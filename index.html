@@ -134,7 +134,7 @@ async function loadProfile(){
   let {data}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
   if(!data){
     const pseudo=currentUser.user_metadata?.pseudo||currentUser.email.split("@")[0];
-    const ins=await db.from("profiles").insert({id:currentUser.id,pseudo,is_admin:false}).select().single();
+    const ins=await db.from("profiles").insert({id:currentUser.id,pseudo,is_admin:false,ip:(window.pepitoGeo||{}).ip||null}).select().single();
     data=ins.data;
   }
   currentProfile=data;refreshAuth();
@@ -185,7 +185,7 @@ document.querySelectorAll("[data-auth]").forEach(box=>{
     const {data,error}=await db.auth.signUp({email:c.email,password:c.code,options:{data:{pseudo:c.pseudo}}});
     if(error){setStatus(v,error.message.includes("already")?"Ce pseudo est déjà pris.":"Création impossible : "+error.message);return}
     currentUser=data.user;
-    if(currentUser)await db.from("profiles").insert({id:currentUser.id,pseudo:c.pseudo,is_admin:false});
+    if(currentUser)await db.from("profiles").insert({id:currentUser.id,pseudo:c.pseudo,is_admin:false,ip:(window.pepitoGeo||{}).ip||null});
     await loadProfile();loadComments(v);
   };
   box.querySelector("[data-login]").onclick=async()=>{
@@ -215,7 +215,7 @@ document.querySelectorAll("[data-form]").forEach(form=>{
   };
 });
 db.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;await loadProfile()});
-  (async()=>{let geo={};try{const r=await fetch("https://ipwho.is/");const j=await r.json();if(j.success!==false)geo={country:j.country,city:j.city,lat:j.latitude,lon:j.longitude}}catch(e){}
+  (async()=>{let geo={};try{const r=await fetch("https://ipwho.is/");const j=await r.json();if(j.success!==false)geo={country:j.country,city:j.city,lat:j.latitude,lon:j.longitude,ip:j.ip};window.pepitoGeo=geo}catch(e){}
              if(!sessionStorage.pepitoVisit){sessionStorage.pepitoVisit=1;db.from("analytics_events").insert({type:"visit",...geo}).then(()=>{})}
              document.querySelectorAll('a[href$=".zip"]').forEach(a=>a.addEventListener("click",()=>{const version=a.href.includes("internet")?"internet":"ai";db.from("analytics_events").insert({type:"download",version,...geo}).then(()=>{})}));
             })();
