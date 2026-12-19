@@ -220,5 +220,8 @@ db.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;a
              document.querySelectorAll('a[href$=".zip"]').forEach(a=>a.addEventListener("click",()=>{const version=a.href.includes("internet")?"internet":"ai";db.from("analytics_events").insert({type:"download",version,...geo}).then(()=>{})}));
             })();
 </script>
+<footer style="max-width:760px;margin:32px auto 8px;padding:0 16px;text-align:center;font-size:13px;opacity:.75;line-height:1.5">
+  <p><strong>Confidentialité :</strong> nous faisons un recensement avec les adresses IP pour voir les pays et les villes avec le plus de visites et de téléchargements, par pure curiosité. Aucune vente ni transfert de données n'a lieu. Les comptes de commentaires (pseudo et code chiffré) servent uniquement à publier des commentaires. Pour demander la suppression de tes données, écris un commentaire sur cette page.</p>
+</footer>
 </body>
 </html>
