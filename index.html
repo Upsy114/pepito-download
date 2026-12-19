@@ -142,6 +142,7 @@ function refreshAuth(){
   document.querySelectorAll("[data-form]").forEach(f=>f.hidden=!currentUser);
   document.querySelectorAll("[data-logout]").forEach(b=>b.hidden=!currentUser);
   document.querySelectorAll("[data-login],[data-signup]").forEach(b=>b.hidden=!!currentUser);
+  document.querySelectorAll("[data-pseudo],[data-code]").forEach(i=>i.hidden=!!currentUser);
   if(currentUser&&currentProfile)setAllStatus("Connecté en tant que "+currentProfile.pseudo+(currentProfile.is_admin?" (administrateur)":""));
 }
 async function loadComments(v){
@@ -201,9 +202,12 @@ document.querySelectorAll("[data-form]").forEach(form=>{
   form.onsubmit=async e=>{
     e.preventDefault();
     const v=form.dataset.form,body=form.querySelector("[data-body]").value.trim();
-    if(!body||!currentUser||!currentProfile)return;
+    if(!body)return;
+    if(!currentUser){alert("Connecte-toi d'abord pour publier un commentaire.");return}
+    if(!currentProfile)await loadProfile();
+    if(!currentProfile){alert("Ton profil n'a pas pu être chargé. Déconnecte-toi puis reconnecte-toi.");return}
     const {error}=await db.from("comments").insert({version:v,user_id:currentUser.id,pseudo:currentProfile.pseudo,body});
-    if(error){alert("Publication impossible.");return}
+    if(error){alert("Publication impossible : "+error.message);return}
     form.querySelector("[data-body]").value="";loadComments(v);
   };
 });
