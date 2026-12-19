@@ -10,7 +10,9 @@
 <div class="card"><div>Visites</div><div class="num" id="visits">0</div></div>
 <div class="card"><div>Téléchargements Pepito Internet</div><div class="num" id="dlInternet">0</div></div>
 <div class="card"><div>Téléchargements Pepito AI</div><div class="num" id="dlAi">0</div></div>
-<div class="card"><div>Pays</div><div class="num" id="countries">0</div></div>
+<div class="card"><div>Pays</div><div class="num" id="countries">0</div></div> 
+ <div class="card"><div>Pays avec le plus de téléchargements</div><div class="num" id="topCountry" style="font-size:22px">—</div></div>
+ <div class="card"><div>Ville avec le plus de téléchargements</div><div class="num" id="topCity" style="font-size:22px">—</div></div>
 </div>
 <div class="card"><h2>Carte des visites</h2><div id="map"></div></div>
 <div class="card"><h2>Visites par pays</h2><ul id="byCountry"></ul></div>
@@ -37,6 +39,10 @@ document.getElementById("go").onclick=async()=>{
  const by={};visits.forEach(e=>{const c=e.country||"Inconnu";by[c]=(by[c]||0)+1});
  document.getElementById("countries").textContent=Object.keys(by).filter(c=>c!=="Inconnu").length;
  document.getElementById("byCountry").innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<li>${c} : ${n} visite${n>1?"s":""}</li>`).join("");
+ const downloads=events.filter(e=>e.type==="download");
+ const topOf=(key)=>{const m={};downloads.forEach(e=>{const v=e[key];if(v)m[v]=(m[v]||0)+1});const best=Object.entries(m).sort((a,b)=>b[1]-a[1])[0];return best?best[0]+" ("+best[1]+")":"Aucun pour le moment"};
+ document.getElementById("topCountry").textContent=topOf("country");
+ document.getElementById("topCity").textContent=topOf("city");
  const map=L.map("map").setView([25,0],2);
  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
  const places={};visits.filter(e=>e.lat&&e.lon).forEach(e=>{const k=e.lat+","+e.lon;places[k]=places[k]||{...e,n:0};places[k].n++});
