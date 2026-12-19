@@ -11,7 +11,7 @@
 <div class="card"><div>Téléchargements Pepito Internet</div><div class="num" id="dlInternet">0</div></div>
 <div class="card"><div>Téléchargements Pepito AI</div><div class="num" id="dlAi">0</div></div>
 <div class="card"><div>Pays</div><div class="num" id="countries">0</div></div> 
- <div class="card"><div>Comptes créés</div><div class="num" id="accounts">0</div><select id="accountList" style="width:100%;margin-top:8px;padding:8px;border-radius:8px"></select></div> 
+ <div class="card"><div>Comptes créés</div><div class="num" id="accounts">0</div><input id="accountSearch" placeholder="Rechercher un compte..." style="width:100%;margin-top:8px;padding:8px;border-radius:8px;box-sizing:border-box"><select id="accountList" style="width:100%;margin-top:8px;padding:8px;border-radius:8px"></select></div> 
  <div class="card"><div>Pays avec le plus de téléchargements</div><div class="num" id="topCountry" style="font-size:22px">—</div></div>
  <div class="card"><div>Ville avec le plus de téléchargements</div><div class="num" id="topCity" style="font-size:22px">—</div></div>
 </div>
@@ -37,6 +37,7 @@ document.getElementById("go").onclick=async()=>{
  document.getElementById("accounts").textContent=accountCount??0;
  const {data:allProfiles}=await db.from("profiles").select("pseudo,is_admin,created_at,ip").order("created_at",{ascending:true});
  document.getElementById("accountList").innerHTML=(allProfiles||[]).map(p=>`<option>${p.pseudo}${p.is_admin?" (administrateur)":""} — créé le ${new Date(p.created_at).toLocaleDateString("fr-FR")}${p.ip?" — IP "+p.ip:""}</option>`).join("");
+ document.getElementById("accountSearch").addEventListener("input",e=>{const q=e.target.value.toLowerCase();[...document.getElementById("accountList").options].forEach(o=>o.hidden=!o.textContent.toLowerCase().includes(q))});
  const visits=events.filter(e=>e.type==="visit");
  document.getElementById("visits").textContent=visits.length;
  document.getElementById("dlInternet").textContent=events.filter(e=>e.type==="download"&&e.version==="internet").length;
