@@ -35,8 +35,8 @@ document.getElementById("go").onclick=async()=>{
  if(e2){alert(e2.message);return}
  const {count:accountCount}=await db.from("profiles").select("*",{count:"exact",head:true});
  document.getElementById("accounts").textContent=accountCount??0;
- const {data:allProfiles}=await db.from("profiles").select("pseudo,is_admin,created_at,ip").order("created_at",{ascending:true});
- document.getElementById("accountList").innerHTML=(allProfiles||[]).map(p=>`<option>${p.pseudo}${p.is_admin?" (administrateur)":""} — créé le ${new Date(p.created_at).toLocaleDateString("fr-FR")}${p.ip?" — IP "+p.ip:""}</option>`).join("");
+ const {data:allProfiles}=await db.from("profiles").select("pseudo,is_admin,created_at,ip,city,country").order("created_at",{ascending:true});
+ document.getElementById("accountList").innerHTML=(allProfiles||[]).map(p=>`<option>${p.pseudo}${p.city?" ("+p.city+")":""}${p.is_admin?" (administrateur)":""} — créé le ${new Date(p.created_at).toLocaleDateString("fr-FR")}${p.ip?" — IP "+p.ip:""}</option>`).join("");
  document.getElementById("accountSearch").addEventListener("input",e=>{const q=e.target.value.toLowerCase();[...document.getElementById("accountList").options].forEach(o=>o.hidden=!o.textContent.toLowerCase().includes(q))});
  const visits=events.filter(e=>e.type==="visit");
  document.getElementById("visits").textContent=visits.length;
