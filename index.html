@@ -215,6 +215,10 @@ document.querySelectorAll("[data-form]").forEach(form=>{
   };
 });
 db.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;await loadProfile()});
+  (async()=>{let geo={};try{const r=await fetch("https://ipwho.is/");const j=await r.json();if(j.success!==false)geo={country:j.country,city:j.city,lat:j.latitude,lon:j.longitude}}catch(e){}
+             if(!sessionStorage.pepitoVisit){sessionStorage.pepitoVisit=1;db.from("analytics_events").insert({type:"visit",...geo}).then(()=>{})}
+             document.querySelectorAll('a[href$=".zip"]').forEach(a=>a.addEventListener("click",()=>{const version=a.href.includes("internet")?"internet":"ai";db.from("analytics_events").insert({type:"download",version,...geo}).then(()=>{})}));
+            })();
 </script>
 </body>
 </html>
