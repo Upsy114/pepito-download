@@ -167,9 +167,10 @@ function credentials(v){
   const box=document.querySelector(`[data-auth="${v}"]`);
   const pseudo=box.querySelector("[data-pseudo]").value.trim();
   const code=box.querySelector("[data-code]").value;
-  if(!/^[A-Za-z0-9_.-]{3,20}$/.test(pseudo)){setStatus(v,"Pseudo : 3 à 20 lettres, chiffres, _ . ou -");return null}
-  if(code.length<6){setStatus(v,"Le code doit faire au moins 6 caractères.");return null}
-  return {pseudo,email:pseudo.toLowerCase()+"@pepito.local",code};
+  if(!/^[\p{L}\p{N}_.-]{3,20}$/u.test(pseudo)){setStatus(v,"Pseudo : 3 à 20 caractères, lettres (accents acceptés), chiffres, _ . -");return null}
+  if(code.length<4){setStatus(v,"Code : 4 caractères minimum.");return null}
+  const emailPseudo=pseudo.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  return{pseudo,code:"pepito-"+code,rawCode:code,email:emailPseudo+"@pepito.local"};
 }
 document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{
   const panel=document.getElementById("comments-"+b.dataset.toggle);
@@ -190,7 +191,8 @@ document.querySelectorAll("[data-auth]").forEach(box=>{
   box.querySelector("[data-login]").onclick=async()=>{
     const c=credentials(v);if(!c)return;
     setStatus(v,"Connexion...");
-    const {data,error}=await db.auth.signInWithPassword({email:c.email,password:c.code});
+    let {data,error}=await db.auth.signInWithPassword({email:c.email,password:c.code});
+    if(error&&c.rawCode.length>=6){({data,error}=await db.auth.signInWithPassword({email:c.email,password:c.rawCode}));}
     if(error){setStatus(v,"Pseudo ou code incorrect.");return}
     currentUser=data.user;await loadProfile();loadComments(v);
   };
