@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistiques Pepito</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:20px}main{max-width:1000px;margin:auto}h1{margin-top:0}.card{background:#1e293b;border-radius:16px;padding:18px;margin:16px 0}input,button{padding:11px;border-radius:10px;border:0;margin:4px}button{background:#2563eb;color:white;cursor:pointer;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.num{font-size:34px;font-weight:800}#map{height:460px;border-radius:14px}li{margin:6px 0}</style></head>
+<body><main><h1>Statistiques Pepito</h1>
+<div class="card" id="login"><p>Connecte-toi avec ton compte administrateur.</p><input id="pseudo" placeholder="Pseudo"><input id="code" type="password" placeholder="Code"><button id="go">Voir les statistiques</button><p id="status"></p></div>
+<div id="dash" hidden>
+<div class="grid">
+<div class="card"><div>Visites</div><div class="num" id="visits">0</div></div>
+<div class="card"><div>Téléchargements Pepito Internet</div><div class="num" id="dlInternet">0</div></div>
+<div class="card"><div>Téléchargements Pepito AI</div><div class="num" id="dlAi">0</div></div>
+<div class="card"><div>Pays</div><div class="num" id="countries">0</div></div>
+</div>
+<div class="card"><h2>Carte des visites</h2><div id="map"></div></div>
+<div class="card"><h2>Visites par pays</h2><ul id="byCountry"></ul></div>
+</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const db=supabase.createClient("https://wszzksnkdwnbjuidfewq.supabase.co","sb_publishable_1yDT-krlj0SzpNKtNKLl_Q_UxoGsVPt");
+document.getElementById("go").onclick=async()=>{
+ const pseudo=document.getElementById("pseudo").value.trim(),code=document.getElementById("code").value;
+ const email=pseudo.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()+"@pepito.local";
+ let {data,error}=await db.auth.signInWithPassword({email,password:"pepito-"+code});
+ if(error&&code.length>=6)({data,error}=await db.auth.signInWithPassword({email,password:code}));
+ if(error){document.getElementById("status").textContent="Connexion impossible.";return}
+ const {data:profile}=await db.from("profiles").select("is_admin").eq("id",data.user.id).single();
+ if(!profile?.is_admin){document.getElementById("status").textContent="Ce compte n'est pas administrateur.";return}
+ document.getElementById("login").hidden=true;document.getElementById("dash").hidden=false;
+ const {data:events,error:e2}=await db.from("analytics_events").select("*").order("created_at",{ascending:false}).limit(5000);
+ if(e2){alert(e2.message);return}
+ const visits=events.filter(e=>e.type==="visit");
+ document.getElementById("visits").textContent=visits.length;
+ document.getElementById("dlInternet").textContent=events.filter(e=>e.type==="download"&&e.version==="internet").length;
+ document.getElementById("dlAi").textContent=events.filter(e=>e.type==="download"&&e.version==="ai").length;
+ const by={};visits.forEach(e=>{const c=e.country||"Inconnu";by[c]=(by[c]||0)+1});
+ document.getElementById("countries").textContent=Object.keys(by).filter(c=>c!=="Inconnu").length;
+ document.getElementById("byCountry").innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<li>${c} : ${n} visite${n>1?"s":""}</li>`).join("");
+ const map=L.map("map").setView([25,0],2);
+ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);
+ const places={};visits.filter(e=>e.lat&&e.lon).forEach(e=>{const k=e.lat+","+e.lon;places[k]=places[k]||{...e,n:0};places[k].n++});
+ Object.values(places).forEach(p=>L.circleMarker([p.lat,p.lon],{radius:6+Math.min(p.n,20)}).addTo(map).bindPopup(`${p.city||""} ${p.country||""} : ${p.n} visite(s)`));
+};
+</script></body></html>
