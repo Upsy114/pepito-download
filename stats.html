@@ -11,6 +11,7 @@
 <div class="card"><div>Téléchargements Pepito Internet</div><div class="num" id="dlInternet">0</div></div>
 <div class="card"><div>Téléchargements Pepito AI</div><div class="num" id="dlAi">0</div></div>
 <div class="card"><div>Pays</div><div class="num" id="countries">0</div></div> 
+ <div class="card"><div>Comptes créés</div><div class="num" id="accounts">0</div></div> 
  <div class="card"><div>Pays avec le plus de téléchargements</div><div class="num" id="topCountry" style="font-size:22px">—</div></div>
  <div class="card"><div>Ville avec le plus de téléchargements</div><div class="num" id="topCity" style="font-size:22px">—</div></div>
 </div>
@@ -32,6 +33,8 @@ document.getElementById("go").onclick=async()=>{
  document.getElementById("login").hidden=true;document.getElementById("dash").hidden=false;
  const {data:events,error:e2}=await db.from("analytics_events").select("*").order("created_at",{ascending:false}).limit(5000);
  if(e2){alert(e2.message);return}
+ const {count:accountCount}=await db.from("profiles").select("*",{count:"exact",head:true});
+ document.getElementById("accounts").textContent=accountCount??0;
  const visits=events.filter(e=>e.type==="visit");
  document.getElementById("visits").textContent=visits.length;
  document.getElementById("dlInternet").textContent=events.filter(e=>e.type==="download"&&e.version==="internet").length;
