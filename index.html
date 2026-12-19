@@ -134,7 +134,7 @@ async function loadProfile(){
   let {data}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
   if(!data){
     const pseudo=currentUser.user_metadata?.pseudo||currentUser.email.split("@")[0];
-    const ins=await db.from("profiles").insert({id:currentUser.id,pseudo,is_admin:false,ip:(window.pepitoGeo||{}).ip||null}).select().single();
+    const ins=await db.from("profiles").insert({id:currentUser.id,pseudo,is_admin:false,ip:(window.pepitoGeo||{}).ip||null,city:(window.pepitoGeo||{}).city||null,country:(window.pepitoGeo||{}).country||null}).select().single();
     data=ins.data;
   }
   currentProfile=data;refreshAuth();
@@ -185,7 +185,7 @@ document.querySelectorAll("[data-auth]").forEach(box=>{
     const {data,error}=await db.auth.signUp({email:c.email,password:c.code,options:{data:{pseudo:c.pseudo}}});
     if(error){setStatus(v,error.message.includes("already")?"Ce pseudo est déjà pris.":"Création impossible : "+error.message);return}
     currentUser=data.user;
-    if(currentUser)await db.from("profiles").insert({id:currentUser.id,pseudo:c.pseudo,is_admin:false,ip:(window.pepitoGeo||{}).ip||null});
+    if(currentUser)await db.from("profiles").insert({id:currentUser.id,pseudo:c.pseudo,is_admin:false,ip:(window.pepitoGeo||{}).ip||null,city:(window.pepitoGeo||{}).city||null,country:(window.pepitoGeo||{}).country||null});
     await loadProfile();loadComments(v);
   };
   box.querySelector("[data-login]").onclick=async()=>{
