@@ -34,6 +34,27 @@ li{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
 li svg{flex:none;width:20px;height:20px;margin-top:2px}
 .y svg{color:var(--ok)}.n svg{color:var(--no)}
 footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 24px 40px}
+
+.actions{display:flex;align-items:center;gap:12px;justify-content:center}
+.comment-btn{flex:none;width:52px;height:52px;border:0;border-radius:50%;background:#1d6fe8;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 6px 18px rgba(29,111,232,.35);transition:transform .15s}
+.comment-btn:hover{transform:translateY(-2px)}
+.comment-btn svg{width:26px;height:26px}
+.comments{width:100%;margin-top:22px;border-top:1px solid var(--line);padding-top:18px;text-align:left}
+.comments[hidden]{display:none}
+.comments h3{margin:0 0 12px;font-size:1.1rem}
+.auth,.comment-form{display:grid;gap:10px;margin-bottom:16px}
+.auth input,.comment-form textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+.auth-row{display:flex;gap:10px;flex-wrap:wrap}
+.small-btn{border:0;border-radius:999px;padding:10px 18px;background:#1d6fe8;color:#fff;font-weight:600;cursor:pointer;font:inherit}
+.small-btn.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.status{font-size:.9rem;color:var(--muted);min-height:1.2em}
+.comment{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;background:var(--bg)}
+.comment-head{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.pseudo{font-weight:700}
+.admin-badge{background:#1d6fe8;color:#fff;border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:700}
+.date{color:var(--muted);font-size:.8rem}
+.comment p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.delete-btn{border:0;background:transparent;color:var(--no);cursor:pointer;font:inherit;font-size:.85rem;padding:2px}
 </style>
 </head>
 <body>
@@ -46,26 +67,147 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 24px 40px
 <img class="logo" src="logo-internet.png" alt="Logo Pepito Internet">
 <h2>Pepito Internet</h2>
 <p>La version connectée au web.</p>
-<a class="btn" href="https://github.com/Upsy114/pepito-download/releases/latest/download/pepito-internet.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Télécharger</a>
+<div class="actions"><a class="btn" href="https://github.com/Upsy114/pepito-download/releases/latest/download/pepito-internet.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Télécharger</a><button class="comment-btn" data-toggle="internet" aria-label="Commentaires Pepito Internet" title="Commentaires"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></button></div>
 <div class="size">pepito-internet.exe · Windows</div> <div class="size">Taille : environ 1,21 Go. Décompresse le .zip et garde le dossier modele_pepito à côté de pepito-internet.exe.</div>
 <ul>
 <li class="y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Fonctionne uniquement avec une connexion Internet</li>
 <li class="y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Fonctionne aussi en local</li>
 </ul>
+
+<div class="comments" id="comments-internet" hidden>
+<h3>Commentaires Pepito Internet</h3>
+<div class="auth" data-auth="internet">
+<input data-pseudo placeholder="Pseudo" maxlength="20" autocomplete="username">
+<input data-code type="password" placeholder="Code" autocomplete="current-password">
+<div class="auth-row"><button class="small-btn" data-login>Se connecter</button><button class="small-btn secondary" data-signup>Créer un compte</button><button class="small-btn secondary" data-logout hidden>Se déconnecter</button></div>
+<div class="status" data-status></div>
+</div>
+<form class="comment-form" data-form="internet" hidden>
+<textarea data-body rows="3" maxlength="1000" placeholder="Écris ton commentaire..."></textarea>
+<button class="small-btn" type="submit">Publier</button>
+</form>
+<div data-list="internet">Chargement des commentaires...</div>
+</div>
 </section>
 <section class="card ai">
 <img class="logo" src="logo-ai.png" alt="Logo Pepito AI">
 <h2>Pepito AI</h2>
 <p>La version privée, sur votre ordinateur.</p>
-<a class="btn" href="https://github.com/Upsy114/pepito-download/releases/latest/download/pepito-ai.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Télécharger</a>
+<div class="actions"><a class="btn" href="https://github.com/Upsy114/pepito-download/releases/latest/download/pepito-ai.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></svg>Télécharger</a><button class="comment-btn" data-toggle="ai" aria-label="Commentaires Pepito AI" title="Commentaires"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></button></div>
 <div class="size">pepito-ai.zip · Windows</div><div class="size">Taille : environ 1,20 Go. Décompresse le .zip et garde le dossier modele_pepito à côté de Pepito_AI.exe.</div>
 <ul>
 <li class="y"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>Fonctionne en local</li>
 <li class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Aucun accès à Internet</li>
 <li class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>Pas de réponses récentes</li>
 </ul>
+
+<div class="comments" id="comments-ai" hidden>
+<h3>Commentaires Pepito AI</h3>
+<div class="auth" data-auth="ai">
+<input data-pseudo placeholder="Pseudo" maxlength="20" autocomplete="username">
+<input data-code type="password" placeholder="Code" autocomplete="current-password">
+<div class="auth-row"><button class="small-btn" data-login>Se connecter</button><button class="small-btn secondary" data-signup>Créer un compte</button><button class="small-btn secondary" data-logout hidden>Se déconnecter</button></div>
+<div class="status" data-status></div>
+</div>
+<form class="comment-form" data-form="ai" hidden>
+<textarea data-body rows="3" maxlength="1000" placeholder="Écris ton commentaire..."></textarea>
+<button class="small-btn" type="submit">Publier</button>
+</form>
+<div data-list="ai">Chargement des commentaires...</div>
+</div>
 </section>
 </main>
 <footer><img src="echo-dream-logo.jpg" alt="Echo Dream" style="display:block;width:160px;max-width:80%;height:auto;margin:0 auto 16px;border-radius:16px">Les téléchargements viennent de la dernière version publiée sur GitHub.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://wszzksnkdwnbjuidfewq.supabase.co";
+const SUPABASE_KEY="sb_publishable_1yDT-krlj0SzpNKtNKLl_Q_UxoGsVPt";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,currentProfile=null;
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function setStatus(v,msg){document.querySelectorAll(`[data-auth="${v}"] [data-status]`).forEach(e=>e.textContent=msg)}
+function setAllStatus(msg){["internet","ai"].forEach(v=>setStatus(v,msg))}
+async function loadProfile(){
+  if(!currentUser){currentProfile=null;refreshAuth();return}
+  let {data}=await db.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();
+  if(!data){
+    const pseudo=currentUser.user_metadata?.pseudo||currentUser.email.split("@")[0];
+    const ins=await db.from("profiles").insert({id:currentUser.id,pseudo,is_admin:false}).select().single();
+    data=ins.data;
+  }
+  currentProfile=data;refreshAuth();
+}
+function refreshAuth(){
+  document.querySelectorAll("[data-form]").forEach(f=>f.hidden=!currentUser);
+  document.querySelectorAll("[data-logout]").forEach(b=>b.hidden=!currentUser);
+  document.querySelectorAll("[data-login],[data-signup]").forEach(b=>b.hidden=!!currentUser);
+  if(currentUser&&currentProfile)setAllStatus("Connecté en tant que "+currentProfile.pseudo+(currentProfile.is_admin?" (administrateur)":""));
+}
+async function loadComments(v){
+  const list=document.querySelector(`[data-list="${v}"]`);
+  const {data,error}=await db.from("comments").select("*").eq("version",v).order("created_at",{ascending:false}).limit(100);
+  if(error){list.textContent="Impossible de charger les commentaires.";return}
+  if(!data.length){list.innerHTML="<p class='status'>Aucun commentaire pour le moment. Sois le premier !</p>";return}
+  list.innerHTML=data.map(c=>{
+    const canDelete=currentUser&&(currentUser.id===c.user_id||currentProfile?.is_admin);
+    const badge=c.pseudo==="Upsy114"?' <span class="admin-badge">ADMIN</span>':"";
+    const date=new Date(c.created_at).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"});
+    return `<div class="comment"><div class="comment-head"><span class="pseudo">${esc(c.pseudo)}${badge}</span><span class="date">${date}</span></div><p>${esc(c.body)}</p>${canDelete?`<button class="delete-btn" data-delete="${c.id}" data-version="${v}">Supprimer</button>`:""}</div>`;
+  }).join("");
+  list.querySelectorAll("[data-delete]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Supprimer ce commentaire ?"))return;
+    const {error}=await db.from("comments").delete().eq("id",b.dataset.delete);
+    if(error)alert("Suppression impossible.");else loadComments(b.dataset.version);
+  });
+}
+function credentials(v){
+  const box=document.querySelector(`[data-auth="${v}"]`);
+  const pseudo=box.querySelector("[data-pseudo]").value.trim();
+  const code=box.querySelector("[data-code]").value;
+  if(!/^[A-Za-z0-9_.-]{3,20}$/.test(pseudo)){setStatus(v,"Pseudo : 3 à 20 lettres, chiffres, _ . ou -");return null}
+  if(code.length<6){setStatus(v,"Le code doit faire au moins 6 caractères.");return null}
+  return {pseudo,email:pseudo.toLowerCase()+"@pepito.local",code};
+}
+document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{
+  const panel=document.getElementById("comments-"+b.dataset.toggle);
+  panel.hidden=!panel.hidden;
+  if(!panel.hidden)loadComments(b.dataset.toggle);
+});
+document.querySelectorAll("[data-auth]").forEach(box=>{
+  const v=box.dataset.auth;
+  box.querySelector("[data-signup]").onclick=async()=>{
+    const c=credentials(v);if(!c)return;
+    setStatus(v,"Création du compte...");
+    const {data,error}=await db.auth.signUp({email:c.email,password:c.code,options:{data:{pseudo:c.pseudo}}});
+    if(error){setStatus(v,error.message.includes("already")?"Ce pseudo est déjà pris.":"Création impossible : "+error.message);return}
+    currentUser=data.user;
+    if(currentUser)await db.from("profiles").insert({id:currentUser.id,pseudo:c.pseudo,is_admin:false});
+    await loadProfile();loadComments(v);
+  };
+  box.querySelector("[data-login]").onclick=async()=>{
+    const c=credentials(v);if(!c)return;
+    setStatus(v,"Connexion...");
+    const {data,error}=await db.auth.signInWithPassword({email:c.email,password:c.code});
+    if(error){setStatus(v,"Pseudo ou code incorrect.");return}
+    currentUser=data.user;await loadProfile();loadComments(v);
+  };
+  box.querySelector("[data-logout]").onclick=async()=>{
+    await db.auth.signOut();currentUser=null;currentProfile=null;refreshAuth();setAllStatus("Déconnecté.");
+    loadComments("internet");loadComments("ai");
+  };
+});
+document.querySelectorAll("[data-form]").forEach(form=>{
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const v=form.dataset.form,body=form.querySelector("[data-body]").value.trim();
+    if(!body||!currentUser||!currentProfile)return;
+    const {error}=await db.from("comments").insert({version:v,user_id:currentUser.id,pseudo:currentProfile.pseudo,body});
+    if(error){alert("Publication impossible.");return}
+    form.querySelector("[data-body]").value="";loadComments(v);
+  };
+});
+db.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;await loadProfile()});
+</script>
 </body>
 </html>
