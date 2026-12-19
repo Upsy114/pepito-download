@@ -35,8 +35,8 @@ document.getElementById("go").onclick=async()=>{
  if(e2){alert(e2.message);return}
  const {count:accountCount}=await db.from("profiles").select("*",{count:"exact",head:true});
  document.getElementById("accounts").textContent=accountCount??0;
- const {data:allProfiles}=await db.from("profiles").select("pseudo,is_admin,created_at").order("created_at",{ascending:true});
- document.getElementById("accountList").innerHTML=(allProfiles||[]).map(p=>`<option>${p.pseudo}${p.is_admin?" (administrateur)":""} — créé le ${new Date(p.created_at).toLocaleDateString("fr-FR")}</option>`).join("");
+ const {data:allProfiles}=await db.from("profiles").select("pseudo,is_admin,created_at,ip").order("created_at",{ascending:true});
+ document.getElementById("accountList").innerHTML=(allProfiles||[]).map(p=>`<option>${p.pseudo}${p.is_admin?" (administrateur)":""} — créé le ${new Date(p.created_at).toLocaleDateString("fr-FR")}${p.ip?" — IP "+p.ip:""}</option>`).join("");
  const visits=events.filter(e=>e.type==="visit");
  document.getElementById("visits").textContent=visits.length;
  document.getElementById("dlInternet").textContent=events.filter(e=>e.type==="download"&&e.version==="internet").length;
