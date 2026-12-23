@@ -72,7 +72,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 24px 40px
 .story-media{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin:0 0 14px;background:rgba(0,0,0,.25);object-fit:cover;display:block}
 video.story-media{object-fit:contain;background:#000}
 .story-media-link{color:#fff;font-weight:700;margin:0 0 14px;overflow-wrap:anywhere}
-.actu-add-link{justify-self:start}
+.actu-add-row{display:flex;gap:10px;flex-wrap:wrap}.actu-add-row button{flex:1;min-width:110px}
 .actu-link-row{display:flex;gap:10px;align-items:stretch}
 .actu-link-row input{flex:1;min-width:0}
 .actu-preview-btn{flex:0 0 48px;border:1px solid var(--line);border-radius:12px;background:#1d6fe8;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
@@ -150,8 +150,8 @@ video.story-media{object-fit:contain;background:#000}
 <form class="actu-form" id="actu-form" hidden>
 <strong>Publier une actualité (admin)</strong>
 <input id="actu-title" maxlength="90" placeholder="Titre de l'actualité" required>
-<textarea id="actu-body" rows="4" maxlength="600" placeholder="Texte de l'actualité..." required></textarea>
-<button class="small-btn secondary actu-add-link" id="actu-add-link" type="button">+ Lien</button>
+<textarea id="actu-body" rows="4" maxlength="600" placeholder="Texte de l'actualité... (optionnel si tu mets un lien, une photo ou une vidéo)"></textarea>
+<div class="actu-add-row"><button class="small-btn secondary" id="actu-add-link" type="button">+ Lien</button><button class="small-btn secondary" id="actu-add-photo" type="button">+ Photo</button><button class="small-btn secondary" id="actu-add-video" type="button">+ Vidéo</button></div>
 <div class="actu-link-row" id="actu-link-row" hidden>
 <input id="actu-media" type="url" maxlength="1000" placeholder="Lien image, vidéo ou site (optionnel) : .jpg, .png, .mp4, .webm ou YouTube" inputmode="url">
 <button class="actu-preview-btn" id="actu-preview-btn" type="button" title="Mettre l'aperçu" aria-label="Mettre l'aperçu du lien">+</button>
@@ -310,7 +310,11 @@ async function loadActualites(){
   });
 }
 const actuAddLink=document.getElementById("actu-add-link"),actuLinkRow=document.getElementById("actu-link-row"),actuPreviewBtn=document.getElementById("actu-preview-btn"),actuPreview=document.getElementById("actu-preview");
-if(actuAddLink)actuAddLink.onclick=()=>{actuLinkRow.hidden=false;actuAddLink.hidden=true;document.getElementById("actu-media").focus()};
+function actuOpenMedia(kind){actuLinkRow.hidden=false;const inp=document.getElementById("actu-media");inp.placeholder=kind==="photo"?"Lien de la photo : .jpg, .png, .gif ou .webp":kind==="video"?"Lien de la vidéo : .mp4, .webm ou YouTube":"Lien image, vidéo ou site : .jpg, .png, .mp4, .webm ou YouTube";inp.focus()}
+if(actuAddLink)actuAddLink.onclick=()=>actuOpenMedia("lien");
+const actuAddPhoto=document.getElementById("actu-add-photo"),actuAddVideo=document.getElementById("actu-add-video");
+if(actuAddPhoto)actuAddPhoto.onclick=()=>actuOpenMedia("photo");
+if(actuAddVideo)actuAddVideo.onclick=()=>actuOpenMedia("video");
 if(actuPreviewBtn)actuPreviewBtn.onclick=()=>{
   const media=document.getElementById("actu-media").value.trim(),title=document.getElementById("actu-title").value.trim()||"Aperçu du lien",st=document.getElementById("actu-status");
   let ok=false;try{const u=new URL(media);ok=(u.protocol==="https:"||u.protocol==="http:")}catch(e){}
@@ -323,12 +327,14 @@ if(actuForm)actuForm.onsubmit=async e=>{
   const st=document.getElementById("actu-status");
   if(!currentUser||!currentProfile||!currentProfile.is_admin){st.textContent="Seul l'administrateur peut publier une actualité.";return}
   const title=document.getElementById("actu-title").value.trim(),body=document.getElementById("actu-body").value.trim(),media=document.getElementById("actu-media").value.trim();
+  if(!title){st.textContent="Le titre est obligatoire.";document.getElementById("actu-title").focus();return}
+  if(!body&&!media){st.textContent="Mets un texte, ou un lien, une photo ou une vidéo.";return}
   if(!title||!body)return;
   if(media){let ok=false;try{const u=new URL(media);ok=(u.protocol==="https:"||u.protocol==="http:")}catch(e){}if(!ok){st.textContent="Lien image/vidéo invalide : mets une adresse complète commençant par https://";return}}
   const {error}=await db.from("comments").insert({version:"actualites",user_id:currentUser.id,pseudo:currentProfile.pseudo,body:title+"\n"+(media?"[[media:"+media+"]]\n":"")+body});
   if(error){st.textContent="Publication impossible : "+error.message;return}
   document.getElementById("actu-title").value="";document.getElementById("actu-body").value="";document.getElementById("actu-media").value="";
-  if(actuPreview){actuPreview.innerHTML="";actuPreview.hidden=true}if(actuLinkRow)actuLinkRow.hidden=true;if(actuAddLink)actuAddLink.hidden=false;
+  if(actuPreview){actuPreview.innerHTML="";actuPreview.hidden=true}if(actuLinkRow)actuLinkRow.hidden=true;
   st.textContent="Actualité publiée.";loadActualites();
 };
 loadActualites();
