@@ -69,6 +69,9 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 24px 40px
 .story .delete-btn{color:#fff;align-self:flex-start}
 .actu-form{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 18px}
 .actu-form input,.actu-form textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
+.story-media{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin:0 0 14px;background:rgba(0,0,0,.25);object-fit:cover;display:block}
+video.story-media{object-fit:contain;background:#000}
+.story-media-link{color:#fff;font-weight:700;margin:0 0 14px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -138,6 +141,7 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 24px 40px
 <strong>Publier une actualité (admin)</strong>
 <input id="actu-title" maxlength="90" placeholder="Titre de l'actualité" required>
 <textarea id="actu-body" rows="4" maxlength="600" placeholder="Texte de l'actualité..." required></textarea>
+<input id="actu-media" type="url" maxlength="1000" placeholder="Lien image ou vidéo (optionnel) : .jpg, .png, .mp4, .webm ou YouTube" inputmode="url">
 <button class="small-btn" type="submit">Publier l'actualité</button>
 <div class="status" id="actu-status"></div>
 </form>
@@ -245,18 +249,44 @@ const ACTU_DEFAUT=[
 {title:"Olivius OS a son menu rond",body:"Le menu de démarrage rond d'Olivius est là : favoris dans le cercle, toutes les applications au centre, bouton Olivius et touche Windows pour l'ouvrir.",created_at:"2026-12-23T12:00:00+01:00"},
 {title:"Fond d'écran et persistance",body:"Olivius garde maintenant ton fond d'écran et tes fichiers après extinction, avec la persistance sur un disque dédié. La chèvre en fond d'écran est validée.",created_at:"2026-12-23T12:00:00+01:00"},
 {title:"Pepito Internet corrigé",body:"Pepito Internet ne plante plus quand on lui parle dans Olivius : le bug datetime est corrigé.",created_at:"2026-12-23T12:00:00+01:00"}];
+
+function actuMediaHtml(url,title){
+  if(!url)return "";
+  let u;try{u=new URL(url)}catch(e){return ""}
+  if(u.protocol!=="https:"&&u.protocol!=="http:")return "";
+  const host=u.hostname.replace(/^www\./,"").toLowerCase();
+  let yt=null;
+  if(host==="youtu.be")yt=u.pathname.slice(1).split("/")[0];
+  else if(host==="youtube.com"||host==="m.youtube.com"||host==="youtube-nocookie.com"){
+    if(u.pathname==="/watch")yt=u.searchParams.get("v");
+    else{const m=u.pathname.match(/^\/(?:embed|shorts|live)\/([^/?#]+)/);if(m)yt=m[1]}
+  }
+  if(yt&&/^[\w-]{6,20}$/.test(yt))return `<iframe class="story-media" src="https://www.youtube-nocookie.com/embed/${esc(yt)}" title="Vidéo : ${esc(title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  const path=u.pathname.toLowerCase();
+  if(/\.(mp4|webm|ogg|ogv|mov)$/.test(path))return `<video class="story-media" controls preload="metadata" playsinline src="${esc(url)}"></video>`;
+  if(/\.(png|jpe?g|gif|webp|avif|svg)$/.test(path))return `<img class="story-media" src="${esc(url)}" alt="${esc(title)}" loading="lazy">`;
+  return `<a class="story-media-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Voir le média</a>`;
+}
+function parseActu(c){
+  let title="Actualité",rest=c.body||"",media="";
+  const i=rest.indexOf("\n");
+  if(i>0){title=rest.slice(0,i);rest=rest.slice(i+1)}
+  const m=rest.match(/^\[\[media:([^\]]+)\]\]\n?/);
+  if(m){media=m[1].trim();rest=rest.slice(m[0].length)}
+  return{id:c.id,title,body:rest,media,created_at:c.created_at};
+}
 async function loadActualites(){
   const box=document.getElementById("stories");if(!box)return;
   let items=[];
   try{
     const {data,error}=await db.from("comments").select("*").eq("version","actualites").eq("pseudo","Upsy114").order("created_at",{ascending:false}).limit(50);
-    if(!error&&data)items=data.map(c=>{let t="Actualité",b=c.body;const i=c.body.indexOf("\n");if(i>0){t=c.body.slice(0,i);b=c.body.slice(i+1)}return{id:c.id,title:t,body:b,created_at:c.created_at}});
+    if(!error&&data)items=data.map(parseActu);
   }catch(e){}
   const all=items.concat(ACTU_DEFAUT);
   box.innerHTML=all.map(a=>{
     const date=new Date(a.created_at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
     const del=(a.id&&currentProfile&&currentProfile.is_admin)?`<button class="delete-btn" data-actu-delete="${a.id}">Supprimer</button>`:"";
-    return `<article class="story"><span class="tag">Actualité</span><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><span class="date">${date}</span>${del}</article>`;
+    return `<article class="story"><span class="tag">Actualité</span><h3>${esc(a.title)}</h3>${actuMediaHtml(a.media,a.title)}<p>${esc(a.body)}</p><span class="date">${date}</span>${del}</article>`;
   }).join("");
   box.querySelectorAll("[data-actu-delete]").forEach(b=>b.onclick=async()=>{
     if(!confirm("Supprimer cette actualité ?"))return;
@@ -269,11 +299,12 @@ if(actuForm)actuForm.onsubmit=async e=>{
   e.preventDefault();
   const st=document.getElementById("actu-status");
   if(!currentUser||!currentProfile||!currentProfile.is_admin){st.textContent="Seul l'administrateur peut publier une actualité.";return}
-  const title=document.getElementById("actu-title").value.trim(),body=document.getElementById("actu-body").value.trim();
+  const title=document.getElementById("actu-title").value.trim(),body=document.getElementById("actu-body").value.trim(),media=document.getElementById("actu-media").value.trim();
   if(!title||!body)return;
-  const {error}=await db.from("comments").insert({version:"actualites",user_id:currentUser.id,pseudo:currentProfile.pseudo,body:title+"\n"+body});
+  if(media){let ok=false;try{const u=new URL(media);ok=(u.protocol==="https:"||u.protocol==="http:")}catch(e){}if(!ok){st.textContent="Lien image/vidéo invalide : mets une adresse complète commençant par https://";return}}
+  const {error}=await db.from("comments").insert({version:"actualites",user_id:currentUser.id,pseudo:currentProfile.pseudo,body:title+"\n"+(media?"[[media:"+media+"]]\n":"")+body});
   if(error){st.textContent="Publication impossible : "+error.message;return}
-  document.getElementById("actu-title").value="";document.getElementById("actu-body").value="";
+  document.getElementById("actu-title").value="";document.getElementById("actu-body").value="";document.getElementById("actu-media").value="";
   st.textContent="Actualité publiée.";loadActualites();
 };
 loadActualites();
