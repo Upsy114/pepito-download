@@ -72,6 +72,16 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 24px 40px
 .story-media{width:100%;aspect-ratio:16/9;border:0;border-radius:16px;margin:0 0 14px;background:rgba(0,0,0,.25);object-fit:cover;display:block}
 video.story-media{object-fit:contain;background:#000}
 .story-media-link{color:#fff;font-weight:700;margin:0 0 14px;overflow-wrap:anywhere}
+.actu-add-link{justify-self:start}
+.actu-link-row{display:flex;gap:10px;align-items:stretch}
+.actu-link-row input{flex:1;min-width:0}
+.actu-preview-btn{flex:0 0 48px;border:1px solid var(--line);border-radius:12px;background:#1d6fe8;color:#fff;font-size:1.5rem;line-height:1;cursor:pointer}
+.actu-preview{border:1px dashed var(--line);border-radius:16px;padding:14px;background:var(--bg)}
+.actu-preview .story-media{margin-bottom:0}
+.link-card{display:block;color:#fff;text-decoration:none;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px;margin:0 0 14px;overflow-wrap:anywhere}
+.link-card strong{display:block;font-size:1rem;margin-bottom:4px}
+.link-card span{font-size:.85rem;opacity:.9}
+.actu-preview .link-card{color:var(--ink);background:var(--card);border-color:var(--line);margin-bottom:0}
 </style>
 </head>
 <body>
@@ -141,7 +151,12 @@ video.story-media{object-fit:contain;background:#000}
 <strong>Publier une actualité (admin)</strong>
 <input id="actu-title" maxlength="90" placeholder="Titre de l'actualité" required>
 <textarea id="actu-body" rows="4" maxlength="600" placeholder="Texte de l'actualité..." required></textarea>
-<input id="actu-media" type="url" maxlength="1000" placeholder="Lien image ou vidéo (optionnel) : .jpg, .png, .mp4, .webm ou YouTube" inputmode="url">
+<button class="small-btn secondary actu-add-link" id="actu-add-link" type="button">+ Lien</button>
+<div class="actu-link-row" id="actu-link-row" hidden>
+<input id="actu-media" type="url" maxlength="1000" placeholder="Lien image, vidéo ou site (optionnel) : .jpg, .png, .mp4, .webm ou YouTube" inputmode="url">
+<button class="actu-preview-btn" id="actu-preview-btn" type="button" title="Mettre l'aperçu" aria-label="Mettre l'aperçu du lien">+</button>
+</div>
+<div class="actu-preview" id="actu-preview" hidden></div>
 <button class="small-btn" type="submit">Publier l'actualité</button>
 <div class="status" id="actu-status"></div>
 </form>
@@ -265,7 +280,7 @@ function actuMediaHtml(url,title){
   const path=u.pathname.toLowerCase();
   if(/\.(mp4|webm|ogg|ogv|mov)$/.test(path))return `<video class="story-media" controls preload="metadata" playsinline src="${esc(url)}"></video>`;
   if(/\.(png|jpe?g|gif|webp|avif|svg)$/.test(path))return `<img class="story-media" src="${esc(url)}" alt="${esc(title)}" loading="lazy">`;
-  return `<a class="story-media-link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">Voir le média</a>`;
+  return `<a class="link-card" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><strong>🔗 ${esc(host)}</strong><span>${esc(url)}</span></a>`;
 }
 function parseActu(c){
   let title="Actualité",rest=c.body||"",media="";
@@ -294,6 +309,14 @@ async function loadActualites(){
     if(error)alert("Suppression impossible.");else loadActualites();
   });
 }
+const actuAddLink=document.getElementById("actu-add-link"),actuLinkRow=document.getElementById("actu-link-row"),actuPreviewBtn=document.getElementById("actu-preview-btn"),actuPreview=document.getElementById("actu-preview");
+if(actuAddLink)actuAddLink.onclick=()=>{actuLinkRow.hidden=false;actuAddLink.hidden=true;document.getElementById("actu-media").focus()};
+if(actuPreviewBtn)actuPreviewBtn.onclick=()=>{
+  const media=document.getElementById("actu-media").value.trim(),title=document.getElementById("actu-title").value.trim()||"Aperçu du lien",st=document.getElementById("actu-status");
+  let ok=false;try{const u=new URL(media);ok=(u.protocol==="https:"||u.protocol==="http:")}catch(e){}
+  if(!ok){st.textContent="Lien invalide : mets une adresse complète commençant par https://";actuPreview.hidden=true;return}
+  actuPreview.innerHTML=actuMediaHtml(media,title);actuPreview.hidden=false;st.textContent="Aperçu ajouté, il s'affichera aussi dans la story publiée.";
+};
 const actuForm=document.getElementById("actu-form");
 if(actuForm)actuForm.onsubmit=async e=>{
   e.preventDefault();
@@ -305,6 +328,7 @@ if(actuForm)actuForm.onsubmit=async e=>{
   const {error}=await db.from("comments").insert({version:"actualites",user_id:currentUser.id,pseudo:currentProfile.pseudo,body:title+"\n"+(media?"[[media:"+media+"]]\n":"")+body});
   if(error){st.textContent="Publication impossible : "+error.message;return}
   document.getElementById("actu-title").value="";document.getElementById("actu-body").value="";document.getElementById("actu-media").value="";
+  if(actuPreview){actuPreview.innerHTML="";actuPreview.hidden=true}if(actuLinkRow)actuLinkRow.hidden=true;if(actuAddLink)actuAddLink.hidden=false;
   st.textContent="Actualité publiée.";loadActualites();
 };
 loadActualites();
