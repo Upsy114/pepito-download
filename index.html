@@ -56,6 +56,19 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 24px 40px
 .date{color:var(--muted);font-size:.8rem}
 .comment p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .delete-btn{border:0;background:transparent;color:var(--no);cursor:pointer;font:inherit;font-size:.85rem;padding:2px}
+
+.actualites{max-width:900px;margin:0 auto;padding:0 24px 70px}
+.actualites h2{font-size:1.8rem;margin:0 0 6px}
+.actualites .intro{color:var(--muted);margin:0 0 18px}
+.stories{display:flex;gap:16px;overflow-x:auto;padding:6px 2px 18px;scroll-snap-type:x mandatory}
+.story{flex:0 0 260px;scroll-snap-align:start;background:linear-gradient(160deg,#1d6fe8,#7a3cf0);color:#fff;border-radius:24px;padding:22px;min-height:300px;display:flex;flex-direction:column;box-shadow:0 12px 30px rgba(29,111,232,.25)}
+.story .tag{font-size:.75rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.story h3{font-size:1.35rem;line-height:1.25;margin:14px 0 10px}
+.story p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.story .date{margin-top:auto;padding-top:18px;font-size:.85rem;opacity:.9}
+.story .delete-btn{color:#fff;align-self:flex-start}
+.actu-form{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin:0 0 18px}
+.actu-form input,.actu-form textarea{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}
 </style>
 </head>
 <body>
@@ -118,6 +131,19 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 24px 40px
 </div>
 </section>
 </main>
+<section class="actualites" id="actualites">
+<h2>Actualités</h2>
+<p class="intro">Les nouveautés Pepito et Olivius, en stories à faire glisser.</p>
+<form class="actu-form" id="actu-form" hidden>
+<strong>Publier une actualité (admin)</strong>
+<input id="actu-title" maxlength="90" placeholder="Titre de l'actualité" required>
+<textarea id="actu-body" rows="4" maxlength="600" placeholder="Texte de l'actualité..." required></textarea>
+<button class="small-btn" type="submit">Publier l'actualité</button>
+<div class="status" id="actu-status"></div>
+</form>
+<div class="stories" id="stories"><p class="status">Chargement des actualités...</p></div>
+</section>
+
 <footer><img src="echo-dream-logo.jpg" alt="Echo Dream" style="display:block;width:160px;max-width:80%;height:auto;margin:0 auto 16px;border-radius:16px">Les téléchargements viennent de la dernière version publiée sur GitHub.</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -144,7 +170,7 @@ function refreshAuth(){
   document.querySelectorAll("[data-logout]").forEach(b=>b.hidden=!currentUser);
   document.querySelectorAll("[data-login],[data-signup]").forEach(b=>b.hidden=!!currentUser);
   document.querySelectorAll("[data-pseudo],[data-code]").forEach(i=>i.hidden=!!currentUser);
-  if(currentUser&&currentProfile)setAllStatus("Connecté en tant que "+currentProfile.pseudo+(currentProfile.is_admin?" (administrateur)":""));
+  const af=document.getElementById("actu-form");if(af)af.hidden=!(currentUser&&currentProfile&&currentProfile.is_admin);if(currentUser&&currentProfile)setAllStatus("Connecté en tant que "+currentProfile.pseudo+(currentProfile.is_admin?" (administrateur)":""));
 }
 async function loadComments(v){
   const list=document.querySelector(`[data-list="${v}"]`);
@@ -214,7 +240,46 @@ document.querySelectorAll("[data-form]").forEach(form=>{
     form.querySelector("[data-body]").value="";loadComments(v);
   };
 });
-db.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;await loadProfile()});
+
+const ACTU_DEFAUT=[
+{title:"Olivius OS a son menu rond",body:"Le menu de démarrage rond d'Olivius est là : favoris dans le cercle, toutes les applications au centre, bouton Olivius et touche Windows pour l'ouvrir.",created_at:"2026-12-23T12:00:00+01:00"},
+{title:"Fond d'écran et persistance",body:"Olivius garde maintenant ton fond d'écran et tes fichiers après extinction, avec la persistance sur un disque dédié. La chèvre en fond d'écran est validée.",created_at:"2026-12-23T12:00:00+01:00"},
+{title:"Pepito Internet corrigé",body:"Pepito Internet ne plante plus quand on lui parle dans Olivius : le bug datetime est corrigé.",created_at:"2026-12-23T12:00:00+01:00"}];
+async function loadActualites(){
+  const box=document.getElementById("stories");if(!box)return;
+  let items=[];
+  try{
+    const {data,error}=await db.from("comments").select("*").eq("version","actualites").eq("pseudo","Upsy114").order("created_at",{ascending:false}).limit(50);
+    if(!error&&data)items=data.map(c=>{let t="Actualité",b=c.body;const i=c.body.indexOf("\n");if(i>0){t=c.body.slice(0,i);b=c.body.slice(i+1)}return{id:c.id,title:t,body:b,created_at:c.created_at}});
+  }catch(e){}
+  const all=items.concat(ACTU_DEFAUT);
+  box.innerHTML=all.map(a=>{
+    const date=new Date(a.created_at).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+    const del=(a.id&&currentProfile&&currentProfile.is_admin)?`<button class="delete-btn" data-actu-delete="${a.id}">Supprimer</button>`:"";
+    return `<article class="story"><span class="tag">Actualité</span><h3>${esc(a.title)}</h3><p>${esc(a.body)}</p><span class="date">${date}</span>${del}</article>`;
+  }).join("");
+  box.querySelectorAll("[data-actu-delete]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Supprimer cette actualité ?"))return;
+    const {error}=await db.from("comments").delete().eq("id",b.dataset.actuDelete);
+    if(error)alert("Suppression impossible.");else loadActualites();
+  });
+}
+const actuForm=document.getElementById("actu-form");
+if(actuForm)actuForm.onsubmit=async e=>{
+  e.preventDefault();
+  const st=document.getElementById("actu-status");
+  if(!currentUser||!currentProfile||!currentProfile.is_admin){st.textContent="Seul l'administrateur peut publier une actualité.";return}
+  const title=document.getElementById("actu-title").value.trim(),body=document.getElementById("actu-body").value.trim();
+  if(!title||!body)return;
+  const {error}=await db.from("comments").insert({version:"actualites",user_id:currentUser.id,pseudo:currentProfile.pseudo,body:title+"\n"+body});
+  if(error){st.textContent="Publication impossible : "+error.message;return}
+  document.getElementById("actu-title").value="";document.getElementById("actu-body").value="";
+  st.textContent="Actualité publiée.";loadActualites();
+};
+loadActualites();
+db.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;await loadProfile();loadActualites()});
+// ancienne initialisation conservée ci-dessous
+if(false)db.auth.getSession().then(async({data})=>{currentUser=data.session?.user||null;await loadProfile()});
   (async()=>{let geo={};try{const r=await fetch("https://ipwho.is/");const j=await r.json();if(j.success!==false)geo={country:j.country,city:j.city,lat:j.latitude,lon:j.longitude,ip:j.ip};window.pepitoGeo=geo}catch(e){}
              if(!sessionStorage.pepitoVisit){sessionStorage.pepitoVisit=1;db.from("analytics_events").insert({type:"visit",...geo}).then(()=>{})}
              document.querySelectorAll('a[href$=".zip"]').forEach(a=>a.addEventListener("click",()=>{const version=a.href.includes("internet")?"internet":"ai";db.from("analytics_events").insert({type:"download",version,...geo}).then(()=>{})}));
